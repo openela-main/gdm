@@ -12,7 +12,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.0
-Release: 28%{?dist}
+Release: 29%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -65,7 +65,10 @@ Patch140001: 0001-build-Support-keyutils-1.5.11-and-older.patch
 Patch140002: 0002-pam_gdm-Use-the-last-cryptsetup-password-instead-of-.patch
 
 # Fix recover client proxies
-Patch 150001: 0001-libgdm-client-Do-not-return-closed-connections-to-cl.patch
+Patch150001: 0001-libgdm-client-Do-not-return-closed-connections-to-cl.patch
+
+# Fix privilege scalation during reauthentication (CVE: CVE-2026-133445)
+Patch160001: 0001-session-worker-Filter-PAM-environment-for-reauthenti.patch
 
 # Non-upstreamable workarounds
 Patch66620001: 0001-data-reap-gdm-sessions-on-shutdown.patch
@@ -389,6 +392,11 @@ fi
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Dec 08 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 40.0-29
+- Fix local privilege escalation via crafted environment variable during session reauthentication
+  CVE-2026-133445
+  Resolves: RHEL-327027
+
 * Wed Jun 17 2026 Joan Torres Lopez <joantolo@redhat.com> - 40.0-28
 - Fix recovering client proxies
   Resolves: RHEL-185770
