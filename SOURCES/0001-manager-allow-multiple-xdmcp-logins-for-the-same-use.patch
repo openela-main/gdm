@@ -1,13 +1,13 @@
-From 58f2bb3560f1066d0cda93a749a6d1648e3c3d0c Mon Sep 17 00:00:00 2001
+From 6ac795cfc1c1d0b22db200e7bbe8d94d8321f624 Mon Sep 17 00:00:00 2001
 From: Ray Strode <rstrode@redhat.com>
 Date: Thu, 20 Dec 2018 14:51:38 -0500
-Subject: [PATCH 1/3] manager: allow multiple xdmcp logins for the same user
+Subject: [PATCH] manager: allow multiple xdmcp logins for the same user
 
 ---
  common/gdm-settings-keys.h |  1 +
- daemon/gdm-manager.c       | 72 ++++++++++++++++++++++++++++----------
+ daemon/gdm-manager.c       | 76 ++++++++++++++++++++++++++++----------
  data/gdm.schemas.in        |  5 +++
- 3 files changed, 60 insertions(+), 18 deletions(-)
+ 3 files changed, 62 insertions(+), 20 deletions(-)
 
 diff --git a/common/gdm-settings-keys.h b/common/gdm-settings-keys.h
 index 87685d3..4b3a1ff 100644
@@ -22,10 +22,10 @@ index 87685d3..4b3a1ff 100644
  #define GDM_KEY_MULTICAST "chooser/Multicast"
  #define GDM_KEY_MULTICAST_ADDR "chooser/MulticastAddr"
 diff --git a/daemon/gdm-manager.c b/daemon/gdm-manager.c
-index 681c9f6..2be7d2b 100644
+index 17bf840..8e41f3f 100644
 --- a/daemon/gdm-manager.c
 +++ b/daemon/gdm-manager.c
-@@ -597,7 +597,7 @@ switch_to_compatible_user_session (GdmManager *manager,
+@@ -636,7 +636,7 @@ switch_to_compatible_user_session (GdmManager *manager,
          gboolean    ret;
          const char *username;
          const char *seat_id;
@@ -34,24 +34,26 @@ index 681c9f6..2be7d2b 100644
          GdmSession *existing_session;
  
          ret = FALSE;
-@@ -605,31 +605,44 @@ switch_to_compatible_user_session (GdmManager *manager,
+@@ -644,34 +644,47 @@ switch_to_compatible_user_session (GdmManager *manager,
          username = gdm_session_get_username (session);
          seat_id = gdm_session_get_display_seat_id (session);
  
 -        if (!fail_if_already_switched) {
 -                session = NULL;
 -        }
+-
+-        existing_session = find_session_for_user_on_seat (manager, username, seat_id, session);
 +        if (!fail_if_already_switched)
 +                ssid_to_activate = gdm_session_get_session_id (session);
  
--        existing_session = find_session_for_user_on_seat (manager, username, seat_id, session);
+-        if (existing_session != NULL) {
+-                if (session != NULL && !are_sessions_compatible (existing_session, session))
 +        if (ssid_to_activate == NULL) {
 +                if (!seat_id || !sd_seat_can_multi_session (seat_id)) {
 +                        g_debug ("GdmManager: unable to activate existing sessions from login screen unless on seat0");
-+                        goto out;
+                         goto out;
 +                }
  
--        if (existing_session != NULL) {
 -                ssid_to_activate = gdm_session_get_session_id (existing_session);
 -                if (seat_id != NULL) {
 -                        res = gdm_activate_session_by_id (manager->priv->connection, seat_id, ssid_to_activate);
@@ -70,6 +72,9 @@ index 681c9f6..2be7d2b 100644
 +                existing_session = find_session_for_user_on_seat (manager, username, seat_id, session);
 +
 +                if (existing_session != NULL) {
++                        if (session != NULL && !are_sessions_compatible (existing_session, session))
++                                goto out;
++
 +                        ssid_to_activate = gdm_session_get_session_id (existing_session);
                  }
 -        } else {
@@ -96,7 +101,7 @@ index 681c9f6..2be7d2b 100644
          ret = TRUE;
  
   out:
-@@ -1077,6 +1090,21 @@ open_temporary_reauthentication_channel (GdmManager            *self,
+@@ -1168,6 +1181,21 @@ open_temporary_reauthentication_channel (GdmManager            *self,
          return g_strdup (address);
  }
  
@@ -118,7 +123,7 @@ index 681c9f6..2be7d2b 100644
  static gboolean
  is_session_graphical (const char *session_id)
  {
-@@ -1188,6 +1216,14 @@ gdm_manager_handle_open_reauthentication_channel (GdmDBusManager        *manager
+@@ -1279,6 +1307,14 @@ gdm_manager_handle_open_reauthentication_channel (GdmDBusManager        *manager
                  return TRUE;
          }
  
@@ -150,5 +155,5 @@ index a1035f9..929d13d 100644
  </gdmschemafile>
  
 -- 
-2.51.0
+2.56.1
 

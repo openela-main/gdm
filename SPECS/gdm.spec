@@ -11,7 +11,7 @@
 Name: gdm
 Epoch: 1
 Version: 40.1
-Release: 51%{?dist}
+Release: 55%{?dist}
 Summary: The GNOME Display Manager
 
 License: GPLv2+
@@ -84,6 +84,12 @@ Patch180002: 0001-data-Add-support-for-unified-authentication.patch
 Patch190001: 0001-data-Add-PAM-substack-wrappers-to-prevent-auth-bypas.patch
 
 Patch200001: 0001-gdm-session-settings-keep-a-ref-to-the-user.patch
+
+Patch210001: 0001-session-Emit-SelectedUserChanged-when-the-user-name-.patch
+
+Patch220001: 0001-manager-Switch-to-existing-session-before-opening-a-.patch
+
+Patch230001: 0001-session-worker-Filter-PAM-environment-for-reauthenti.patch
 
 # Non-upstreamable workarounds
 Patch66610001: 0001-data-reap-gdm-sessions-on-shutdown.patch
@@ -396,6 +402,23 @@ dconf update || :
 %{_libdir}/pkgconfig/gdm-pam-extensions.pc
 
 %changelog
+* Tue Dec 08 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 40.1-55
+- Fix local privilege escalation during session reauthentication
+  CVE-2026-133445
+  Resolves: https://redhat.atlassian.net/browse/RHEL-327040
+
+* Thu Nov 19 2026 Joan Torres Lopez <joantolo@redhat.com> - 40.1-54
+- Fix small leak from last update
+  Resolves: https://redhat.atlassian.net/browse/RHEL-222550
+
+* Mon Nov 16 2026 Joan Torres Lopez <joantolo@redhat.com> - 40.1-53
+- Fix smartcard user switching with virtual terminals disabled
+  Resolves: https://redhat.atlassian.net/browse/RHEL-222550
+
+* Tue Nov 03 2026 Joan Torres Lopez <joantolo@redhat.com> - 40.1-52
+- Emit SelectedUserChanged when the user name changes
+  Resolves: https://redhat.atlassian.net/browse/RHEL-299958
+
 * Fri Sep 11 2026 Joan Torres Lopez <joantolo@redhat.com> - 40.1-51
 - Fix VT unresponsive on rescue mode
   Resolves: https://redhat.atlassian.net/browse/RHEL-183234
